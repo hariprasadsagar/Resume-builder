@@ -473,8 +473,67 @@ const Preview = () => {
   const [toast, setToast] = useState(null);
 
   const handleDownload = () => {
-    setToast("PDF export ready! Check your downloads.");
+    window.print();
+    setToast("Use your browser's print dialog to save as PDF.");
     setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleCopyAsText = () => {
+    const lines = [];
+    if (data.personal?.name) lines.push(data.personal.name);
+    const contactParts = [];
+    if (data.personal?.email) contactParts.push(data.personal.email);
+    if (data.personal?.phone) contactParts.push(data.personal.phone);
+    if (data.personal?.location) contactParts.push(data.personal.location);
+    if (contactParts.length) lines.push(contactParts.join(" | "));
+    if (data.summary) {
+      lines.push("");
+      lines.push("SUMMARY");
+      lines.push(data.summary);
+    }
+    if (data.experience?.length) {
+      lines.push("");
+      lines.push("EXPERIENCE");
+      data.experience.forEach(exp => {
+        if (!exp.company && !exp.role) return;
+        const titleLine = [exp.role, exp.company].filter(Boolean).join(" @ ");
+        lines.push(titleLine);
+        if (exp.duration) lines.push(exp.duration);
+        if (exp.desc) lines.push(exp.desc);
+        lines.push("");
+      });
+    }
+    if (data.projects?.length) {
+      lines.push("");
+      lines.push("PROJECTS");
+      data.projects.forEach(p => {
+        if (!p.name) return;
+        lines.push(p.name);
+        if (p.desc) lines.push(p.desc);
+        if (p.techStack?.length) lines.push(`Tech: ${p.techStack.join(", ")}`);
+        lines.push("");
+      });
+    }
+    if (data.education?.length) {
+      lines.push("");
+      lines.push("EDUCATION");
+      data.education.forEach(e => {
+        if (!e.school) return;
+        const eduLine = [e.school, e.degree, e.year].filter(Boolean).join(" — ");
+        lines.push(eduLine);
+      });
+    }
+    if (data.skills) {
+      lines.push("");
+      lines.push("SKILLS");
+      if (data.skills.technical?.length) lines.push(`Technical: ${data.skills.technical.join(", ")}`);
+      if (data.skills.soft?.length) lines.push(`Soft: ${data.skills.soft.join(", ")}`);
+      if (data.skills.tools?.length) lines.push(`Tools: ${data.skills.tools.join(", ")}`);
+    }
+    const text = lines.join("\n");
+    navigator.clipboard.writeText(text || "");
+    setToast("Resume copied as plain text!");
+    setTimeout(() => setToast(null), 2000);
   };
 
   return (
@@ -512,8 +571,8 @@ const Preview = () => {
             </div>
           </div>
           <div style={{ marginTop: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <button className="btn btn-primary w-full" onClick={handleDownload}><Download size={14} /> Download PDF</button>
-            <button className="btn btn-secondary w-full" onClick={() => { navigator.clipboard.writeText("Resume Content"); setToast("Copied as Text!"); setTimeout(() => setToast(null), 2000); }}><Copy size={14} /> Copy as Text</button>
+            <button className="btn btn-primary w-full" onClick={handleDownload}><Download size={14} /> Download / Print</button>
+            <button className="btn btn-secondary w-full" onClick={handleCopyAsText}><Copy size={14} /> Copy as Text</button>
           </div>
         </aside>
       </div>

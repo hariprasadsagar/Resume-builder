@@ -52,6 +52,35 @@ body {
   min-height: 100vh;
 }
 
+/* PRINT STYLES FOR RESUME EXPORT */
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .top-bar,
+  .top-bar-placeholder,
+  .secondary-panel,
+  .proof-footer {
+    display: none !important;
+  }
+
+  .page-container {
+    padding: 0;
+    max-width: none;
+  }
+
+  .workspace-grid {
+    display: block;
+  }
+
+  .resume-printable {
+    box-shadow: none !important;
+    margin: 0;
+    width: 100%;
+  }
+}
+
 /* GLOBAL LAYOUT HIERARCHY */
 
 .top-bar {
